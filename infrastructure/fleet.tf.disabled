@@ -1,0 +1,46 @@
+resource "aws_ec2_fleet" "analytics_batch" {
+  type                = "instant"
+  terminate_instances = true
+
+  launch_template_config {
+    launch_template_specification {
+      launch_template_id = aws_launch_template.batch_worker.id
+      version = tostring(
+        aws_launch_template.batch_worker.latest_version
+      )
+    }
+
+    dynamic "override" {
+      for_each = setproduct(
+        ["t3.micro", "t3a.micro", "t3.small", "t3a.small"],
+        sort(data.aws_subnets.default.ids)
+      )
+
+      content {
+        instance_type     = override.value[0]
+        subnet_id         = override.value[1]
+        weighted_capacity = 2
+      }
+    }
+  }
+
+  target_capacity_specification {
+    total_target_capacity        = 6
+    on_demand_target_capacity    = 2
+    spot_target_capacity         = 4
+    default_target_capacity_type = "spot"
+  }
+
+  spot_options {
+    allocation_strategy = "price-capacity-optimized"
+  }
+
+  on_demand_options {
+    allocation_strategy = "lowestPrice"
+  }
+
+  tags = {
+    Name    = "ec2-analytics-batch-fleet"
+    Project = "EC2 Distributed Analytics"
+  }
+}

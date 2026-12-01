@@ -1,0 +1,61 @@
+{
+  "Type": "instant",
+  "ClientToken": "<UNIQUE_CLIENT_TOKEN>",
+  "LaunchTemplateConfigs": [
+    {
+      "LaunchTemplateSpecification": {
+        "LaunchTemplateId": "<LAUNCH_TEMPLATE_ID>",
+        "Version": "$Latest"
+      },
+      "Overrides": [
+        {
+          "InstanceType": "t3.micro",
+          "SubnetId": "<SUBNET_ID_AZ_1>",
+          "WeightedCapacity": 2
+        },
+        {
+          "InstanceType": "t3a.micro",
+          "SubnetId": "<SUBNET_ID_AZ_2>",
+          "WeightedCapacity": 2
+        },
+        {
+          "InstanceType": "t3.small",
+          "SubnetId": "<SUBNET_ID_AZ_3>",
+          "WeightedCapacity": 2
+        },
+        {
+          "InstanceType": "t3a.small",
+          "SubnetId": "<SUBNET_ID_AZ_1>",
+          "WeightedCapacity": 2
+        }
+      ]
+    }
+  ],
+  "TargetCapacitySpecification": {
+    "TotalTargetCapacity": 6,
+    "OnDemandTargetCapacity": 2,
+    "SpotTargetCapacity": 4,
+    "DefaultTargetCapacityType": "spot"
+  },
+  "OnDemandOptions": {
+    "AllocationStrategy": "lowest-price"
+  },
+  "SpotOptions": {
+    "AllocationStrategy": "price-capacity-optimized"
+  },
+  "TagSpecifications": [
+    {
+      "ResourceType": "fleet",
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "ec2-analytics-batch-fleet"
+        },
+        {
+          "Key": "Project",
+          "Value": "EC2 Distributed Analytics"
+        }
+      ]
+    }
+  ]
+}
